@@ -3,159 +3,273 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Riti di Unione — Compilatore</title>
+<title>Riti e Sacramenti — Compilatore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cardo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6efe1;
-    --bg-soft: #fbf6ea;
-    --paper: #fdf9ee;
+    --night: #0c1814;
+    --night-2: #11261d;
+    --paper: #fcf7eb;
+    --paper-soft: #f5ecd6;
     --ink: #2a1d12;
     --ink-soft: #5b4632;
+    --gold: #b98d3e;
+    --gold-soft: #e4cc93;
+    --gold-pale: #f3e6c2;
+    --holly: #1f5a3d;
+    --berry: #b3202c;
+    --border: #dccaa2;
+    --snow: #fbf8f1;
+    --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.35);
+
+    /* colore del rito attivo (sovrascritto sotto) */
     --accent: #7a1f2a;
     --accent-dark: #5a141d;
-    --gold: #b08642;
-    --gold-soft: #d9bf86;
-    --border: #d6c6a4;
-    --shadow: 0 1px 0 rgba(122, 31, 42, 0.05), 0 8px 24px rgba(60, 35, 18, 0.08);
+    --accent-rgb: 122, 31, 42;
   }
 
-  body.civile {
-    --accent: #3d5a4a;
-    --accent-dark: #2a3f33;
-    --gold: #a87d3a;
-    --gold-soft: #d4b984;
-    --shadow: 0 1px 0 rgba(61, 90, 74, 0.05), 0 8px 24px rgba(60, 35, 18, 0.08);
-  }
+  body[data-rito="battesimo"]  { --accent: #245a7a; --accent-dark: #173f57; --accent-rgb: 36, 90, 122; }
+  body[data-rito="comunione"]  { --accent: #6d1d35; --accent-dark: #4d1325; --accent-rgb: 109, 29, 53; }
+  body[data-rito="cresima"]    { --accent: #a0301c; --accent-dark: #772212; --accent-rgb: 160, 48, 28; }
+  body[data-rito="matrimonio"] { --accent: #7a1f2a; --accent-dark: #5a141d; --accent-rgb: 122, 31, 42; }
+  body[data-rito="civile"]     { --accent: #1f5a3d; --accent-dark: #143f2a; --accent-rgb: 31, 90, 61; }
 
   * { box-sizing: border-box; }
 
   html, body {
     margin: 0;
     padding: 0;
-    background: var(--bg);
+    min-height: 100vh;
     color: var(--ink);
     font-family: 'Cardo', Georgia, serif;
     font-size: 17px;
     line-height: 1.55;
+  }
+
+  body {
+    background-color: var(--night);
     background-image:
-      radial-gradient(circle at 10% 0%, rgba(176, 134, 66, 0.08), transparent 40%),
-      radial-gradient(circle at 90% 100%, rgba(122, 31, 42, 0.06), transparent 40%);
+      radial-gradient(ellipse 70% 45% at 50% -8%, rgba(228, 204, 147, 0.20), transparent 70%),
+      radial-gradient(circle at 8% 85%, rgba(31, 90, 61, 0.35), transparent 45%),
+      radial-gradient(circle at 92% 70%, rgba(179, 32, 44, 0.16), transparent 40%),
+      linear-gradient(180deg, #0a1512 0%, var(--night-2) 55%, #0b1713 100%);
     background-attachment: fixed;
-    min-height: 100vh;
-    transition: background-color 0.3s;
   }
 
-  .container {
-    max-width: 880px;
-    margin: 0 auto;
-    padding: 48px 24px 96px;
+  /* ---------- Neve ---------- */
+  #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .rito-selector {
-    display: flex;
-    gap: 0;
-    margin-bottom: 36px;
-    background: var(--paper);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px;
-    box-shadow: var(--shadow);
-  }
-
-  .rito-btn {
-    flex: 1;
-    padding: 14px 20px;
-    background: transparent;
-    border: none;
+  .snow-toggle {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 204, 147, 0.5);
+    background: rgba(12, 24, 20, 0.7);
+    color: var(--gold-soft);
+    font-size: 20px;
     cursor: pointer;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    color: var(--ink-soft);
-    text-transform: uppercase;
-    transition: all 0.25s;
-    border-radius: 2px;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+  .snow-toggle:hover { background: rgba(228, 204, 147, 0.15); }
+  .snow-toggle.off { opacity: 0.45; text-decoration: line-through; }
+
+  /* ---------- Festone di luci ---------- */
+  .garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .garland svg { display: block; width: 100%; height: 72px; }
+  .garland .wire { fill: none; stroke: #2c3a2f; stroke-width: 2; }
+  .garland .cap { fill: #6b6150; }
+  .garland .bulb { animation: twinkle 2.6s ease-in-out infinite; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
   }
 
-  .rito-btn:hover {
-    color: var(--ink);
-    background: rgba(176, 134, 66, 0.06);
+  /* ---------- Layout ---------- */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 92px 24px 110px;
   }
-
-  .rito-btn.active {
-    background: var(--accent);
-    color: var(--paper);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  }
-
-  .rito-btn .rito-symbol {
-    display: block;
-    font-size: 18px;
-    margin-bottom: 2px;
-    opacity: 0.7;
-  }
-
-  .rito-btn.active .rito-symbol { opacity: 1; }
 
   header {
     text-align: center;
-    margin-bottom: 40px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--border);
-    position: relative;
+    margin-bottom: 34px;
   }
 
-  header::after {
-    content: attr(data-symbol);
-    position: absolute;
-    bottom: -14px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--bg);
-    padding: 0 14px;
-    color: var(--gold);
-    font-size: 22px;
-    transition: color 0.3s;
+  .star {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 10px;
+    filter: drop-shadow(0 0 10px rgba(243, 214, 140, 0.75)) drop-shadow(0 0 26px rgba(243, 214, 140, 0.35));
+    animation: glow 4s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
   }
 
   h1 {
     font-family: 'Cormorant Garamond', serif;
     font-weight: 500;
-    font-size: clamp(32px, 5.5vw, 50px);
+    font-size: clamp(34px, 6vw, 54px);
     letter-spacing: 0.02em;
-    margin: 0 0 6px;
-    color: var(--accent);
-    transition: color 0.3s;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    color: var(--snow);
+    text-shadow: 0 2px 18px rgba(0,0,0,0.4);
   }
 
   .subtitle {
     font-style: italic;
-    color: var(--ink-soft);
+    color: var(--gold-soft);
     font-size: 18px;
     letter-spacing: 0.04em;
   }
 
-  .names {
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .divider .rule {
+    height: 1px;
+    width: min(120px, 18vw);
+    background: linear-gradient(90deg, transparent, var(--gold-soft));
+  }
+  .divider .rule.right { background: linear-gradient(90deg, var(--gold-soft), transparent); }
+  .divider .sym {
+    color: var(--gold-soft);
+    font-size: 24px;
+    line-height: 1;
+    min-width: 28px;
+  }
+  .divider svg { width: 46px; height: 24px; }
+  .divider svg.flip { transform: scaleX(-1); }
+
+  /* ---------- Selettore riti ---------- */
+  .rito-selector {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 30px;
     background: var(--paper);
     border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px;
+    box-shadow: var(--shadow);
+  }
+
+  .rito-btn {
+    padding: 12px 8px 11px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    transition: all 0.25s;
     border-radius: 4px;
+    line-height: 1.2;
+  }
+  .rito-btn:hover { color: var(--ink); background: rgba(185, 141, 62, 0.1); }
+  .rito-btn .rito-symbol {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+    opacity: 0.7;
+    text-transform: none;
+  }
+  .rito-btn .rito-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: none;
+    font-style: italic;
+    opacity: 0.8;
+  }
+  .rito-btn.active {
+    background: var(--accent);
+    color: var(--paper);
+    box-shadow: inset 0 0 0 1px rgba(228, 204, 147, 0.5), 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .rito-btn.active .rito-symbol { opacity: 1; color: var(--gold-pale); }
+
+  /* ---------- Nomi ---------- */
+  .names {
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     padding: 24px 28px;
-    margin-bottom: 32px;
+    margin-bottom: 18px;
     box-shadow: var(--shadow);
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 20px 28px;
+  }
+  .names.single { grid-template-columns: 1fr; padding-right: 90px; }
+  .names.empty { grid-template-columns: 1fr; padding-right: 90px; }
+
+  /* nastro regalo nell'angolo */
+  .names::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: -38px;
+    width: 140px;
+    height: 16px;
+    transform: rotate(45deg);
+    background: var(--berry);
+    border-top: 2px solid var(--gold-soft);
+    border-bottom: 2px solid var(--gold-soft);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .names-empty {
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 16px;
   }
 
   .field label {
     display: block;
     font-family: 'Cormorant Garamond', serif;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.18em;
     color: var(--gold);
@@ -164,63 +278,60 @@
 
   .field input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 8px 2px;
     background: transparent;
     border: none;
     border-bottom: 1.5px solid var(--ink-soft);
     font-family: 'Cormorant Garamond', serif;
     font-size: 24px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--accent);
-    transition: border-color 0.2s, color 0.3s;
+    transition: border-color 0.2s, color 0.3s, background 0.3s;
     outline: none;
   }
-
   .field input:focus { border-bottom-color: var(--accent); }
+  .field input::placeholder { color: rgba(91, 70, 50, 0.4); font-style: italic; font-weight: 400; }
+  .field input.missing { background: rgba(179, 32, 44, 0.08); border-bottom-color: var(--berry); }
 
-  .field input::placeholder {
-    color: rgba(91, 70, 50, 0.4);
-    font-style: italic;
-  }
+  /* ---------- Opzioni ---------- */
+  .options-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; }
 
-  .options {
-    background: var(--bg-soft);
-    border: 1px dashed var(--gold-soft);
-    border-radius: 4px;
-    padding: 14px 20px;
-    margin-bottom: 32px;
+  .option {
+    background: rgba(252, 247, 235, 0.08);
+    border: 1px dashed rgba(228, 204, 147, 0.55);
+    border-radius: 6px;
+    padding: 13px 18px;
     display: flex;
     align-items: center;
     gap: 12px;
     cursor: pointer;
     user-select: none;
     transition: background 0.2s;
+    color: var(--gold-pale);
+    font-size: 16px;
   }
+  .option:hover { background: rgba(252, 247, 235, 0.14); }
+  .option strong { color: var(--snow); font-weight: 700; }
 
-  .options:hover { background: #f4ecd9; }
-
-  .options input[type="checkbox"] {
+  .option input[type="checkbox"] {
     appearance: none;
+    -webkit-appearance: none;
     width: 20px;
     height: 20px;
-    border: 1.5px solid var(--gold);
-    border-radius: 3px;
-    background: var(--paper);
+    border: 1.5px solid var(--gold-soft);
+    border-radius: 4px;
+    background: transparent;
     cursor: pointer;
     position: relative;
     flex-shrink: 0;
+    margin: 0;
     transition: background 0.2s;
   }
-
-  .options input[type="checkbox"]:checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .options input[type="checkbox"]:checked::after {
+  .option input[type="checkbox"]:checked { background: var(--gold-soft); }
+  .option input[type="checkbox"]:checked::after {
     content: "✓";
     position: absolute;
-    color: var(--paper);
+    color: var(--night);
     font-size: 14px;
     font-weight: bold;
     top: 50%;
@@ -228,43 +339,38 @@
     transform: translate(-50%, -50%);
   }
 
-  .options label {
-    cursor: pointer;
-    font-size: 16px;
-    color: var(--ink-soft);
-  }
-
-  .options label strong { color: var(--ink); font-weight: 700; }
-
-  .lines {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  /* ---------- Battute ---------- */
+  .lines { display: flex; flex-direction: column; gap: 14px; }
 
   .line {
     background: var(--paper);
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 18px 22px;
     box-shadow: var(--shadow);
     position: relative;
-    transition: border-color 0.2s, transform 0.15s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
-
   .line:hover { border-color: var(--gold); }
-
-  .line.optional {
-    border-style: dashed;
-    background: var(--bg-soft);
+  .line::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
   }
+  .line:hover::before { opacity: 1; }
 
-  .line-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
+  .line.optional { border-style: dashed; background: var(--paper-soft); }
+  .line.note-line { background: var(--paper-soft); padding: 12px 22px; }
+
+  .line-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .line.note-line .line-header { margin-bottom: 6px; }
 
   .line-tag {
     font-family: 'Cormorant Garamond', serif;
@@ -276,17 +382,13 @@
     padding: 3px 8px;
     border: 1px solid var(--gold-soft);
     border-radius: 2px;
-    background: rgba(217, 191, 134, 0.1);
+    background: rgba(228, 204, 147, 0.15);
   }
-
   .line-tag.command {
     color: var(--accent);
     border-color: var(--accent);
-    background: rgba(122, 31, 42, 0.06);
+    background: rgba(var(--accent-rgb), 0.07);
   }
-
-  body.civile .line-tag.command { background: rgba(61, 90, 74, 0.06); }
-
   .line-tag.note {
     color: var(--ink-soft);
     border-color: var(--ink-soft);
@@ -302,35 +404,26 @@
     margin-left: auto;
   }
 
-  .line-text {
-    color: var(--ink);
-    font-size: 17px;
-    line-height: 1.6;
-  }
+  .line-text { color: var(--ink); font-size: 17px; line-height: 1.6; }
+  .line.note-line .line-text { font-style: italic; color: var(--ink-soft); font-size: 16px; }
 
   .line-text .name-highlight {
     color: var(--accent);
     font-weight: 700;
-    background: linear-gradient(transparent 60%, rgba(217, 191, 134, 0.35) 60%);
+    background: linear-gradient(transparent 60%, rgba(228, 204, 147, 0.55) 60%);
     padding: 0 2px;
-    transition: color 0.3s;
   }
+  .line-text .name-highlight.placeholder { opacity: 0.55; font-style: italic; }
 
-  .line-text .response {
-    font-style: italic;
-    color: var(--ink-soft);
-    font-size: 15px;
-  }
+  .line-text .response { font-style: italic; color: var(--ink-soft); font-size: 15px; }
 
   .line-text.command-text {
     font-family: 'Courier New', monospace;
-    background: rgba(122, 31, 42, 0.05);
+    background: rgba(var(--accent-rgb), 0.06);
     padding: 8px 12px;
     border-radius: 3px;
     font-size: 15px;
   }
-
-  body.civile .line-text.command-text { background: rgba(61, 90, 74, 0.05); }
 
   .copy-btn {
     margin-top: 12px;
@@ -340,50 +433,38 @@
     color: var(--accent);
     font-family: 'Cormorant Garamond', serif;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    border-radius: 2px;
+    border-radius: 3px;
     cursor: pointer;
     transition: all 0.2s;
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-
   .copy-btn:hover { background: var(--accent); color: var(--paper); }
-
-  .copy-btn.copied {
-    background: var(--gold);
-    border-color: var(--gold);
-    color: var(--paper);
-  }
-
+  .copy-btn.copied { background: var(--holly); border-color: var(--holly); color: var(--paper); }
   .copy-btn svg { width: 13px; height: 13px; }
 
   .section-title {
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: 22px;
-    color: var(--accent);
+    font-weight: 500;
+    font-size: 23px;
+    color: var(--gold-soft);
     text-align: center;
-    margin: 32px 0 8px;
-    position: relative;
-    transition: color 0.3s;
+    margin: 26px 0 4px;
   }
-
   .section-title::before,
   .section-title::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    width: 60px;
-    height: 1px;
-    background: var(--gold-soft);
+    content: "❄";
+    font-style: normal;
+    font-size: 14px;
+    color: rgba(228, 204, 147, 0.6);
+    margin: 0 14px;
+    vertical-align: 3px;
   }
-
-  .section-title::before { left: calc(50% - 180px); }
-  .section-title::after { right: calc(50% - 180px); }
 
   .toast {
     position: fixed;
@@ -393,328 +474,665 @@
     background: var(--accent);
     color: var(--paper);
     padding: 12px 24px;
-    border-radius: 3px;
+    border-radius: 4px;
+    border: 1px solid rgba(228, 204, 147, 0.6);
     font-family: 'Cormorant Garamond', serif;
-    font-size: 15px;
+    font-size: 16px;
     letter-spacing: 0.05em;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     opacity: 0;
     transition: all 0.3s ease;
     pointer-events: none;
     z-index: 100;
+    text-align: center;
+    max-width: calc(100vw - 40px);
   }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.warn { background: var(--berry); }
 
   footer {
     text-align: center;
     margin-top: 60px;
     padding-top: 24px;
-    border-top: 1px solid var(--border);
-    color: var(--ink-soft);
-    font-size: 14px;
+    border-top: 1px solid rgba(228, 204, 147, 0.25);
+    color: var(--gold-soft);
+    font-size: 15px;
     font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 760px) {
+    .rito-selector { grid-template-columns: repeat(3, 1fr); }
   }
 
   @media (max-width: 600px) {
-    .container { padding: 28px 16px 60px; }
-    .rito-selector { flex-direction: column; }
-    .names {
+    .container { padding: 80px 14px 90px; }
+    .rito-selector { grid-template-columns: repeat(2, 1fr); }
+    .rito-btn:last-child { grid-column: span 2; }
+    .names, .names.single, .names.empty {
       grid-template-columns: 1fr;
       gap: 16px;
-      padding: 18px 20px;
+      padding: 18px 70px 18px 20px;
     }
     .line { padding: 14px 16px; }
     .line-header { flex-wrap: wrap; }
-    .line-number { margin-left: 0; flex-basis: 100%; }
-    .section-title::before,
-    .section-title::after { display: none; }
+    .section-title::before, .section-title::after { margin: 0 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .garland .bulb, .star { animation: none; }
   }
 </style>
 </head>
-<body>
-  <div class="container">
-    <div class="rito-selector" role="tablist">
-      <button class="rito-btn active" data-rito="religioso" role="tab">
-        <span class="rito-symbol">✠</span>
-        Matrimonio Religioso
-      </button>
-      <button class="rito-btn" data-rito="civile" role="tab">
-        <span class="rito-symbol">⚭</span>
-        Unione Civile
-      </button>
-    </div>
+<body data-rito="matrimonio">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="garland" aria-hidden="true"><svg id="garland-svg"></svg></div>
 
-    <header id="header" data-symbol="✠">
+  <div class="container">
+    <header>
+      <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="starGrad" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#fff8df"/>
+            <stop offset="60%" stop-color="#f1d58e"/>
+            <stop offset="100%" stop-color="#c99a45"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#starGrad)" d="M50 2 L57 40 L96 50 L57 60 L50 98 L43 60 L4 50 L43 40 Z"/>
+        <path fill="url(#starGrad)" opacity="0.75" d="M50 22 L54 46 L78 50 L54 54 L50 78 L46 54 L22 50 L46 46 Z" transform="rotate(45 50 50)"/>
+      </svg>
       <h1 id="rito-title">Rito del Matrimonio</h1>
       <div class="subtitle" id="rito-subtitle">Compilatore per la celebrazione · Chiesa</div>
+      <div class="divider" aria-hidden="true">
+        <span class="rule"></span>
+        <svg viewBox="0 0 46 24"><use href="#holly"/></svg>
+        <span class="sym" id="rito-symbol">✠</span>
+        <svg viewBox="0 0 46 24" class="flip"><use href="#holly"/></svg>
+        <span class="rule right"></span>
+      </div>
     </header>
 
-    <div class="names">
-      <div class="field">
-        <label for="nome1" id="label1">Sposo (Nome1)</label>
-        <input type="text" id="nome1" placeholder="Inserisci nome..." autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="nome2" id="label2">Sposa (Nome2)</label>
-        <input type="text" id="nome2" placeholder="Inserisci nome..." autocomplete="off">
-      </div>
-    </div>
+    <nav class="rito-selector" role="tablist" id="selector"></nav>
 
-    <div class="options" onclick="toggleAnelli(event)">
-      <input type="checkbox" id="anelli-toggle">
-      <label for="anelli-toggle"><strong>Includi rito degli anelli</strong> — attiva se gli sposi hanno gli anelli</label>
-    </div>
+    <div class="names" id="names"></div>
+    <div class="options-wrap" id="options"></div>
 
     <div class="lines" id="lines"></div>
 
-    <footer id="footer">Ad maiorem Dei gloriam · ✠</footer>
+    <footer id="footer">Gloria in excelsis Deo · ✦ · Buon Natale</footer>
   </div>
 
+  <button class="snow-toggle" id="snow-toggle" title="Attiva/disattiva la neve" aria-label="Attiva o disattiva la neve">❄</button>
   <div class="toast" id="toast">Copiato negli appunti</div>
+
+  <!-- rametto di agrifoglio riutilizzabile -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="holly">
+        <path d="M4 15 C 9 6, 19 4, 27 11 C 19 14, 11 18, 4 15 Z" fill="#2f7a52"/>
+        <path d="M4 15 C 13 13, 20 12, 27 11" stroke="#1d4d33" stroke-width="0.8" fill="none"/>
+        <path d="M14 20 C 20 12, 30 11, 37 17 C 29 21, 21 23, 14 20 Z" fill="#256646"/>
+        <path d="M14 20 C 22 18, 30 17, 37 17" stroke="#163d28" stroke-width="0.8" fill="none"/>
+        <circle cx="38" cy="10" r="3.2" fill="#c8202e"/>
+        <circle cx="42" cy="14" r="2.8" fill="#b3202c"/>
+        <circle cx="36.5" cy="15" r="2.6" fill="#d22a37"/>
+        <circle cx="37.3" cy="9" r="0.9" fill="#ffd9dc" opacity="0.8"/>
+      </g>
+    </defs>
+  </svg>
 
 <script>
   /*
    * Token disponibili nei testi:
-   *   {1}     -> Nome1
-   *   {2}     -> Nome2
+   *   {1}     -> primo nome  (Nome / Nome1)
+   *   {2}     -> secondo nome (Nome2)
    *   {1+2}   -> "Nome1 e Nome2"  (sostituisce [Nomi degli Sposi])
+   *
+   * Tipi di battuta:
+   *   { text }                     -> battuta del celebrante (C), copiabile
+   *   { text, cmd: true }          -> comando di gioco (/a, /marry), copiabile
+   *   { text, note: true }         -> indicazione per il celebrante, NON copiabile
+   *   { section: '...' }           -> titolo di sezione
+   *   group: 'anelli'              -> parte opzionale, mostrata solo se l'opzione è attiva
+   *   response                     -> risposta dei fedeli (mostrata, non copiata)
    */
 
+  const OPZ_ANELLI  = { id: 'anelli',  label: 'Includi rito degli anelli',       hint: '— attiva se gli sposi hanno gli anelli',  default: false };
+
   const riti = {
-    religioso: {
-      title: 'Rito del Matrimonio',
+    battesimo: {
+      tab: 'Battesimo',
+      sub: 'Chiesa',
+      symbol: '≋',
+      title: 'Rito del Battesimo',
       subtitle: 'Compilatore per la celebrazione · Chiesa',
-      symbol: '✠',
-      footer: 'Ad maiorem Dei gloriam · ✠',
-      label1: 'Sposo (Nome1)',
-      label2: 'Sposa (Nome2)',
+      campi: [ { label: 'Battezzando (Nome)', fallback: 'Nome' } ],
+      opzioni: [],
       battute: [
-        { tag: 'C', text: 'Il Signore sia con voi', response: '(Rispondere: E con il tuo spirito)' },
-        { tag: 'C', text: 'Fratelli e sorelle, siamo qui riuniti per celebrare il sacro vincolo del matrimonio tra {1} e {2}.' },
-        { tag: 'C', text: 'Carissimi {1} e {2}, siete venuti nella casa del Signore, davanti al ministro della Chiesa e davanti alla comunità' },
-        { tag: 'C', text: "perché la vostra decisione di unirvi in Matrimonio riceva il sigillo dello Spirito Santo, sorgente dell'amore fedele e inesauribile." },
-        { tag: 'C', text: 'Ora Cristo vi rende partecipi dello stesso amore con cui egli ha amato la sua Chiesa, fino a dare se stesso per lei.' },
-        { tag: 'C', text: 'Vi chiedo pertanto di esprimere le vostre intenzioni.' },
-        { tag: 'C', text: 'Siete venuti a celebrare il Matrimonio senza alcuna costrizione, in piena libertà e consapevoli del significato della vostra decisione?' },
-        { tag: 'C', text: "Siete disposti, seguendo la via del Matrimonio, ad amarvi e onorarvi l'un l'altro per tutta la vita, ad accogliere con amore i figli che Dio vorrà donarvi e a educarli secondo la legge di Dio?" },
-        { tag: 'C', text: '{1} vuoi accogliere {2} come tua sposa nel Signore, promettendo di esserle fedele sempre, nella gioia e nel dolore, nella salute e nella malattia, e di amarla e onorarla tutti i giorni della tua vita?' },
-        { tag: 'C', text: '{2} vuoi accogliere {1} come tuo sposo nel Signore, promettendo di essergli fedele sempre, nella gioia e nel dolore, nella salute e nella malattia, e di amarlo e onorarlo tutti i giorni della tua vita?' },
-        { sectionTitle: 'In caso si abbiano gli anelli', optional: true },
-        { tag: 'C', text: 'Il Signore benedica questi anelli che vi donate scambievolmente in segno di amore e di fedeltà, dunque scambiatevi gli anelli', optional: true },
-        { tag: 'NOTA', text: 'Mentre ve lo scambiate dite: Ricevi questo anello, segno del mio amore e della mia fedeltà', isNote: true, optional: true },
-        { tag: 'C', text: '/marry sposa {1} {2}', isCommand: true },
-        { tag: 'C', text: 'Con il potere da me conferito mediante il ministero della chiesa e da Dio padre onnipotente, vi dichiaro marito e moglie, può baciare la sposa.' },
-        { tag: 'C', text: 'Dio, eterno Padre, vi conservi uniti nel reciproco amore e su voi tutti, che avete partecipato a questo rito, scenda la benedizione di Dio onnipotente, Padre e Figlio e Spirito Santo.', response: '(Rispondere amen)' }
+        { section: 'Lezione introduttiva' },
+        { text: 'Prima di svolgere la celebrazione, farò una breve lezione su come nasce il Battesimo.' },
+        { text: 'Il Battesimo nasce dalla vita stessa di Gesù. All’inizio della sua missione, Gesù si fa battezzare nel fiume Giordano da Giovanni Battista:' },
+        { text: 'non per bisogno di conversione, ma per entrare pienamente nella condizione umana e inaugurare un tempo nuovo.' },
+        { text: 'In quel momento lo Spirito scende su di Lui e il Padre lo riconosce come Figlio amato.' },
+        { text: 'Da questo evento nasce il Battesimo cristiano.' },
+        { text: 'Dopo la risurrezione, Gesù affida ai discepoli il mandato di battezzare nel nome del Padre, del Figlio e dello Spirito Santo, rendendo il Battesimo l’ingresso nella vita cristiana.' },
+        { text: 'Nel Battesimo, la persona viene unita a Cristo: partecipa alla sua morte e risurrezione, riceve lo Spirito Santo, diventa figlio o figlia di Dio ed entra nella Chiesa.' },
+        { text: 'Non è un semplice rito, ma l’inizio di una vita nuova in Dio.' },
+        { text: 'Ora proseguiamo con la celebrazione.' },
+        { section: 'Celebrazione' },
+        { note: true, text: 'Si fa chinare il capo del civile nella vasca con all’interno del recipiente contenente l’acqua santa.' },
+        { text: 'Nel Nome del Padre, del Figlio e dello Spirito Santo.', response: '(Rispondere: Amen)' },
+        { text: 'Rinunci a satana e a tutte le sue opere come inganni, suggestioni e seduzioni, divisioni, distruzioni, vendette, comandi, e progetti?', response: '(Rinuncio)' },
+        { text: 'Credi in Dio Padre onnipotente, Gesù Cristo suo unico Figlio e nostro Signore, e nello Spirito Santo?', response: '(Credo)' },
+        { cmd: true, text: '/a Fa il segno della croce sulla fronte al fedele' },
+        { text: '{1}, io ti battezzo nel nome del Padre, del Figlio e dello Spirito Santo.', response: '(Rispondere: Amen)' }
+      ]
+    },
+
+    comunione: {
+      tab: 'Comunione',
+      sub: 'Chiesa',
+      symbol: '☧',
+      title: 'Rito della Comunione',
+      subtitle: 'Compilatore per la celebrazione · Chiesa',
+      campi: [],
+      opzioni: [],
+      battute: [
+        { section: 'Lezione introduttiva' },
+        { text: 'Prima di svolgere la celebrazione, farò una breve lezione sul Vangelo e sull’Eucarestia.' },
+        { text: 'I vangeli sono libri che raccontano la vita e la predicazione di Gesù di Nazareth e quindi la base su cui si fonda il cristianesimo.' },
+        { text: 'Il vangelo deriva dalla parola “evangelium” e significa “buona notizia”. Nell\'arco di diversi secoli furono composti numerosi testi designati come "vangeli", sebbene di genere letterario diverso.' },
+        { text: 'Alcuni di essi, diffusi nei primi secoli di vita della comunità cristiana, sono andati persi, divenendo noti solo per la citazione della loro esistenza in opere successive alla loro composizione.' },
+        { text: 'parte di questi sono stati riscoperti grazie ai ritrovamenti archeologici a partire dal XIX secolo.' },
+        { text: 'Tra i vangeli sopravvissuti fino ai nostri giorni, i quattro più antichi, che narrano la vita, morte e resurrezione di Gesù Cristo, sono considerati canonici dalle confessioni cristiane, che considerano gli altri vangeli apocrifi.' },
+        { text: 'I nomi sono i seguenti: Vangelo secondo Matteo, Vangelo secondo Marco, Vangelo secondo Luca e Vangelo secondo Giovanni.' },
+        { text: 'L’Eucaristia è il sacramento istituito da Gesù quando, durante l’ultima cena, distribuì ai suoi discepoli il pane e il vino come rappresentazione del proprio corpo e del proprio sangue.' },
+        { text: 'L’Eucaristia è il momento in cui il sacerdote offre il pane e il vino a Dio, in memoria di Gesù crocifisso e risorto.' },
+        { text: 'La prima comunione è il momento in cui il credente incontra personalmente Gesù e riceve il simbolo del suo corpo e del suo sangue.' },
+        { text: 'Il termine eucarestia deriva del greco e significa “ringraziamento” , viene definito il sacramento centrale per il cristianesimo, un passo molto importante che ci mette in connessione con gesu’.' },
+        { text: 'Ora proseguiamo con la celebrazione.' },
+        { section: 'Celebrazione' },
+        { text: 'Nel nome del Padre, del Figlio e dello Spirito Santo.', response: '(Rispondere: Amen)' },
+        { text: 'Ora ti preghiamo: manda il tuo Spirito a santificare i doni che ti offriamo' },
+        { text: 'perché diventino il corpo e il sangue di Gesù Cristo, tuo Figlio e nostro Signore, che ci ha comandato di celebrare questi misteri.' },
+        { cmd: true, text: '/a alza l’ostia' },
+        { text: 'Nella notte in cui fu tradito Egli prese il pane, rese grazie, lo spezzò, lo diede ai suoi discepoli e disse:' },
+        { text: 'Prendete, e mangiatene tutti: questo è il mio corpo offerto in sacrificio per voi.' },
+        { cmd: true, text: '/a alza il calice di vino' },
+        { text: 'Dopo la cena, allo stesso modo, prese il calice, rese grazie, lo diede ai suoi discepoli e disse:' },
+        { text: 'Prendete e bevetene tutti: questo è il calice del mio sangue per la nuova ed eterna alleanza, versato in remissione dei peccati. Fate questo in memoria di me.' },
+        { text: 'Beati gli invitati alla Cena del Signore. Ecco l\'Agnello di Dio, che toglie i peccati del mondo.', response: '(Rispondere: O Signore, non sono degno di partecipare alla tua mensa: ma di\' soltanto una parola e io sarò salvato.)' },
+        { note: true, text: 'Il celebrante prende l’ostia.' },
+        { text: 'Il corpo di Cristo.', response: '(Rispondere: amen)' },
+        { note: true, text: 'Si dà l’ostia al fedele.' },
+        { text: 'Il Signore sia con voi.', response: '(Rispondere: E con il tuo Spirito)' }
+      ]
+    },
+
+    cresima: {
+      tab: 'Cresima',
+      sub: 'Chiesa',
+      symbol: '✦',
+      title: 'Rito della Cresima',
+      subtitle: 'Compilatore per la celebrazione · Chiesa',
+      campi: [ { label: 'Cresimando (Nome)', fallback: 'Nome' } ],
+      opzioni: [],
+      battute: [
+        { section: 'Lezione introduttiva' },
+        { text: 'Prima di svolgere la celebrazione, farò una breve lezione sul percorso di Gesù.' },
+        { text: 'Gesù è considerato come la figura centrale del cristianesimo, che lo considera come il Cristo, il Messia, cioè il Cristo fatto uomo.' },
+        { text: 'Secondo la storia narrata nel vangelo di Luca, tutto iniziò con l\'Arcangelo Gabriele' },
+        { text: 'che fu mandato da Dio ad una giovane umana di nome Maria, abitante di Nazareth di Galilea, all’epoca governata da Re Erode, e promessa sposa di un giovane falegname di nome Giuseppe.' },
+        { text: 'L’Arcangelo annunciò a Maria che avrebbe avuto un bambino che sarebbe stato un eterno regnante e che lo avrebbe chiamato Gesù.' },
+        { text: 'Maria rimane incinta per virtù dello Spirito Santo e verrà quindi soprannominata “La Vergine Maria”.' },
+        { text: 'Giuseppe e Maria partono alla volta di Betlemme, in Giudea. Dove avviene la nascita, in una stalla.' },
+        { text: 'Tradizionalmente, la nascita di Gesù viene fatta risalire al 25 Dicembre, e da quel momento inizia la datazione dal numero zero fino ai giorni nostri.' },
+        { text: 'Secondo il vangelo di Matteo "I Re Magi” – intrapresero un viaggio dall’estremo Oriente fino a Gerusalemme per portare al nuovo re oro, incenso e mirra.' },
+        { text: 'Venuto a conoscenza di ciò, Re Erode, temendo di essere usurpato, ordina di uccidere tutti i bambini al di sotto dei due anni, compiendo “La strage degli innocenti”.' },
+        { text: 'Giuseppe, avvertito in sogno da un angelo, riesce a fuggire con Maria e Gesù in Egitto.' },
+        { text: 'Bene, procediamo con la celebrazione.' },
+        { section: 'Celebrazione' },
+        { text: 'Rinunci a satana e a tutte le sue opere e seduzioni?', response: '(Rispondere: Rinuncio)' },
+        { text: 'Credi in Dio, Padre onnipotente, creatore del cielo e della terra?', response: '(Rispondere: Credo)' },
+        { text: 'Credi in Gesù Cristo, suo unico Figlio, nostro Signore, che nacque da Maria Vergine, morì e fu sepolto, è risuscitato dai morti e siede alla destra del Padre?', response: '(Rispondere: Credo)' },
+        { text: 'Credi nello Spirito Santo, che è Signore e dà la vita, e che oggi, per mezzo del sacramento della Confermazione, è in modo speciale a voi conferito, come già agli Apostoli nel giorno di Pentecoste?', response: '(Rispondere: Credo)' },
+        { text: 'Credi nella santa Chiesa cattolica, la comunione dei santi, la remissione dei peccati, la risurrezione della carne e la vita eterna?', response: '(Rispondere: Credo)' },
+        { text: '{1}, ricevi il sigillo dello Spirito Santo che ti è dato in dono.', response: '(Amen)' },
+        { note: true, text: 'Il celebrante lancia l’acqua santa sul fedele.' },
+        { text: 'La pace sia con te.', response: '(Rispondere: E con il tuo spirito)' }
+      ]
+    },
+
+    matrimonio: {
+      tab: 'Matrimonio',
+      sub: 'Etero · Chiesa/Vaticano',
+      symbol: '✠',
+      title: 'Rito del Matrimonio',
+      subtitle: 'Compilatore per la celebrazione · Chiesa/Vaticano',
+      campi: [ { label: 'Sposo (Nome1)', fallback: 'Nome1' }, { label: 'Sposa (Nome2)', fallback: 'Nome2' } ],
+      opzioni: [ OPZ_ANELLI ],
+      battute: [
+        { text: 'Il Signore sia con voi', response: '(Rispondere: E con il tuo spirito)' },
+        { text: 'Fratelli e sorelle, siamo qui riuniti per celebrare il sacro vincolo del matrimonio tra {1} e {2}.' },
+        { text: 'Carissimi {1} e {2}, siete venuti nella casa del Signore, davanti al ministro della Chiesa e davanti alla comunità' },
+        { text: "perché la vostra decisione di unirvi in Matrimonio riceva il sigillo dello Spirito Santo, sorgente dell'amore fedele e inesauribile." },
+        { text: 'Ora Cristo vi rende partecipi dello stesso amore con cui egli ha amato la sua Chiesa, fino a dare se stesso per lei.' },
+        { text: 'Vi chiedo pertanto di esprimere le vostre intenzioni.' },
+        { text: 'Siete venuti a celebrare il Matrimonio senza alcuna costrizione, in piena libertà e consapevoli del significato della vostra decisione?' },
+        { text: "Siete disposti, seguendo la via del Matrimonio, ad amarvi e onorarvi l'un l'altro per tutta la vita, ad accogliere con amore i figli che Dio vorrà donarvi e a educarli secondo la legge di Dio?" },
+        { text: '{1} vuoi accogliere {2} come tua sposa nel Signore, promettendo di esserle fedele sempre, nella gioia e nel dolore, nella salute e nella malattia, e di amarla e onorarla tutti i giorni della tua vita?' },
+        { text: '{2} vuoi accogliere {1} come tuo sposo nel Signore, promettendo di essergli fedele sempre, nella gioia e nel dolore, nella salute e nella malattia, e di amarlo e onorarlo tutti i giorni della tua vita?' },
+        { section: 'In caso si abbiano gli anelli', group: 'anelli' },
+        { group: 'anelli', text: 'Il Signore benedica questi anelli che vi donate scambievolmente in segno di amore e di fedeltà, dunque scambiatevi gli anelli' },
+        { group: 'anelli', note: true, text: 'Mentre ve lo scambiate dite: Ricevi questo anello, segno del mio amore e della mia fedeltà' },
+        { cmd: true, text: '/marry sposa {1} {2}' },
+        { text: 'Con il potere da me conferito mediante il ministero della chiesa e da Dio padre onnipotente, vi dichiaro marito e moglie, può baciare la sposa.' },
+        { text: 'Dio, eterno Padre, vi conservi uniti nel reciproco amore e su voi tutti, che avete partecipato a questo rito, scenda la benedizione di Dio onnipotente, Padre e Figlio e Spirito Santo.', response: '(Rispondere amen)' }
       ]
     },
 
     civile: {
-      title: "Unione Civile",
-      subtitle: "Compilatore per la celebrazione · Segreteria",
-      symbol: '⚭',
-      footer: "Vinculum amoris · ⚭",
-      label1: 'Sposo/a 1 (Nome1)',
-      label2: 'Sposo/a 2 (Nome2)',
+      tab: 'Unione Civile',
+      sub: 'LGBTQ+ · Segreteria',
+      symbol: '∞',
+      title: 'Unione Civile',
+      subtitle: 'Compilatore per la celebrazione · Segreteria',
+      campi: [ { label: 'Sposo/a 1 (Nome1)', fallback: 'Nome1' }, { label: 'Sposo/a 2 (Nome2)', fallback: 'Nome2' } ],
+      opzioni: [ OPZ_ANELLI ],
       battute: [
-        { tag: 'C', text: "Benvenuti, cari amici, familiari e ospiti. Oggi siamo qui riuniti per celebrare l'unione civile tra {1+2}." },
-        { tag: 'C', text: "Iniziamo questa cerimonia con un momento di riflessione silenziosa, per onorare l'importanza di questo giorno e rendere omaggio all'amore che ci ha riuniti qui." },
-        { tag: 'C', text: "Ringraziamo Cristo nostro Signore per questo momento e per la possibilità di celebrare l'amore in tutte le sue forme." },
-        { tag: 'C', text: "{1+2}, vi invito ora a condividere le vostre intenzioni e motivazioni per unirvi in questa unione civile." },
-        { tag: 'C', text: "Siete venuti a celebrare l'unione civile senza alcuna costrizione, in piena libertà e consapevoli del significato della vostra decisione?" },
-        { tag: 'C', text: "Siete disposti, seguendo la via dell'unione, ad amarvi e onorarvi l'un l'altro per tutta la vita?" },
-        { tag: 'C', text: "Queste parole, sincere e profonde, costituiscono la base del vostro impegno reciproco. Esprimono la volontà di condividere la vita insieme, attraverso gioie e sfide." },
-        { sectionTitle: 'In caso si abbiano gli anelli', optional: true },
-        { tag: 'C', text: "Come simbolo del vostro Amore reciproco, vi invito a scambiare un segno tangibile d'amore, se ne siete in possesso, scambiatevi gli anelli.", optional: true },
-        { tag: 'C', text: "Questi anelli, circolari e senza fine, rappresentano l'eternità del vostro amore e la continuità del vostro impegno.", optional: true },
-        { tag: 'C', text: '/marry sposa {1} {2}', isCommand: true },
-        { tag: 'C', text: "Con la forza di questo amore dichiaro, di fronte a voi tutti, {1+2} legalmente uniti in questa unione civile, conferendovi tutti i diritti e le responsabilità che essa comporta." },
-        { tag: 'C', text: "Che questa unione sia benedetta dalla forza dell'amore e che il vostro cammino insieme sia ricco di gioia, prosperità e comprensione reciproca. Che la vostra casa sia un rifugio di amore e di serenità" }
+        { text: "Benvenuti, cari amici, familiari e ospiti. Oggi siamo qui riuniti per celebrare l'unione civile tra {1+2}." },
+        { text: "Iniziamo questa cerimonia con un momento di riflessione silenziosa, per onorare l'importanza di questo giorno e rendere omaggio all'amore che ci ha riuniti qui." },
+        { text: "Ringraziamo Cristo nostro Signore per questo momento e per la possibilità di celebrare l'amore in tutte le sue forme." },
+        { text: '{1+2}, vi invito ora a condividere le vostre intenzioni e motivazioni per unirvi in questa unione civile.' },
+        { text: "Siete venuti a celebrare l'unione civile senza alcuna costrizione, in piena libertà e consapevoli del significato della vostra decisione?" },
+        { text: "Siete disposti, seguendo la via dell'unione, ad amarvi e onorarvi l'un l'altro per tutta la vita?" },
+        { text: 'Queste parole, sincere e profonde, costituiscono la base del vostro impegno reciproco. Esprimono la volontà di condividere la vita insieme, attraverso gioie e sfide.' },
+        { section: 'In caso si abbiano gli anelli', group: 'anelli' },
+        { group: 'anelli', text: "Come simbolo del vostro Amore reciproco, vi invito a scambiare un segno tangibile d'amore, se ne siete in possesso, scambiatevi gli anelli." },
+        { group: 'anelli', text: "Questi anelli, circolari e senza fine, rappresentano l'eternità del vostro amore e la continuità del vostro impegno." },
+        { cmd: true, text: '/marry sposa {1} {2}' },
+        { text: 'Con la forza di questo amore dichiaro, di fronte a voi tutti, {1+2} legalmente uniti in questa unione civile, conferendovi tutti i diritti e le responsabilità che essa comporta.' },
+        { text: "Che questa unione sia benedetta dalla forza dell'amore e che il vostro cammino insieme sia ricco di gioia, prosperità e comprensione reciproca. Che la vostra casa sia un rifugio di amore e di serenità" }
       ]
     }
   };
 
-  let ritoCorrente = 'religioso';
+  const ORDINE = ['battesimo', 'comunione', 'cresima', 'matrimonio', 'civile'];
 
-  const linesContainer = document.getElementById('lines');
-  const nome1Input = document.getElementById('nome1');
-  const nome2Input = document.getElementById('nome2');
-  const anelliToggle = document.getElementById('anelli-toggle');
-  const toast = document.getElementById('toast');
-  const titleEl = document.getElementById('rito-title');
-  const subtitleEl = document.getElementById('rito-subtitle');
-  const headerEl = document.getElementById('header');
-  const footerEl = document.getElementById('footer');
-  const label1El = document.getElementById('label1');
-  const label2El = document.getElementById('label2');
+  // Stato separato per ogni rito: nomi e opzioni non si mescolano tra una scheda e l'altra
+  const stato = {};
+  ORDINE.forEach(id => {
+    const r = riti[id];
+    stato[id] = {
+      nomi: r.campi.map(() => ''),
+      opzioni: Object.fromEntries(r.opzioni.map(o => [o.id, o.default]))
+    };
+  });
+
+  let ritoCorrente = (location.hash || '').slice(1);
+  if (!riti[ritoCorrente]) ritoCorrente = 'matrimonio';
+
+  const $ = id => document.getElementById(id);
+  const selectorEl = $('selector');
+  const namesEl = $('names');
+  const optionsEl = $('options');
+  const linesEl = $('lines');
+  const toast = $('toast');
 
   function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function sostituisci(text, n1, n2, forDisplay) {
-    const N1 = n1 || 'Nome1';
-    const N2 = n2 || 'Nome2';
-    const COPPIA_PLAIN = `${N1} e ${N2}`;
+  function usaNomi(text) {
+    return /\{1\}|\{2\}|\{1\+2\}/.test(text);
+  }
+
+  function nomiCorrenti() {
+    const r = riti[ritoCorrente];
+    const s = stato[ritoCorrente];
+    return r.campi.map((c, i) => ({ valore: s.nomi[i].trim(), fallback: c.fallback }));
+  }
+
+  function sostituisci(text, forDisplay) {
+    const nomi = nomiCorrenti();
+    const n = i => nomi[i] || { valore: '', fallback: 'Nome' + (i + 1) };
+    const plain = i => n(i).valore || n(i).fallback;
+    const html = i => {
+      const x = n(i);
+      return `<span class="name-highlight${x.valore ? '' : ' placeholder'}">${escapeHtml(x.valore || x.fallback)}</span>`;
+    };
 
     if (forDisplay) {
-      const N1_HTML = `<span class="name-highlight">${escapeHtml(N1)}</span>`;
-      const N2_HTML = `<span class="name-highlight">${escapeHtml(N2)}</span>`;
-      const COPPIA_HTML = `${N1_HTML} e ${N2_HTML}`;
       return escapeHtml(text)
-        .replace(/\{1\+2\}/g, COPPIA_HTML)
-        .replace(/\{1\}/g, N1_HTML)
-        .replace(/\{2\}/g, N2_HTML);
+        .replace(/\{1\+2\}/g, `${html(0)} e ${html(1)}`)
+        .replace(/\{1\}/g, html(0))
+        .replace(/\{2\}/g, html(1));
     }
     return text
-      .replace(/\{1\+2\}/g, COPPIA_PLAIN)
-      .replace(/\{1\}/g, N1)
-      .replace(/\{2\}/g, N2);
+      .replace(/\{1\+2\}/g, `${plain(0)} e ${plain(1)}`)
+      .replace(/\{1\}/g, plain(0))
+      .replace(/\{2\}/g, plain(1));
   }
 
+  /* ---------- Selettore ---------- */
+  function buildSelector() {
+    selectorEl.innerHTML = '';
+    ORDINE.forEach(id => {
+      const r = riti[id];
+      const btn = document.createElement('button');
+      btn.className = 'rito-btn' + (id === ritoCorrente ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', id === ritoCorrente ? 'true' : 'false');
+      btn.dataset.rito = id;
+      btn.innerHTML = `<span class="rito-symbol">${r.symbol}</span>${escapeHtml(r.tab)}<span class="rito-sub">${escapeHtml(r.sub)}</span>`;
+      btn.addEventListener('click', () => {
+        ritoCorrente = id;
+        try { history.replaceState(null, '', '#' + id); } catch (e) {}
+        aggiornaTutto();
+      });
+      selectorEl.appendChild(btn);
+    });
+  }
+
+  /* ---------- Intestazione ---------- */
   function applicaRito() {
-    const rito = riti[ritoCorrente];
-    titleEl.textContent = rito.title;
-    subtitleEl.textContent = rito.subtitle;
-    headerEl.setAttribute('data-symbol', rito.symbol);
-    footerEl.textContent = rito.footer;
-    label1El.textContent = rito.label1;
-    label2El.textContent = rito.label2;
-    document.body.classList.toggle('civile', ritoCorrente === 'civile');
-    document.title = rito.title + ' — Compilatore';
+    const r = riti[ritoCorrente];
+    document.body.dataset.rito = ritoCorrente;
+    $('rito-title').textContent = r.title;
+    $('rito-subtitle').textContent = r.subtitle;
+    $('rito-symbol').textContent = r.symbol;
+    document.title = r.title + ' — Compilatore';
+    selectorEl.querySelectorAll('.rito-btn').forEach(b => {
+      const on = b.dataset.rito === ritoCorrente;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
   }
 
-  function render() {
-    const n1 = nome1Input.value.trim();
-    const n2 = nome2Input.value.trim();
-    const anelliVisible = anelliToggle.checked;
-    const battute = riti[ritoCorrente].battute;
+  /* ---------- Campi nome ---------- */
+  function buildNames() {
+    const r = riti[ritoCorrente];
+    const s = stato[ritoCorrente];
+    namesEl.innerHTML = '';
+    namesEl.className = 'names' + (r.campi.length === 1 ? ' single' : '') + (r.campi.length === 0 ? ' empty' : '');
 
-    linesContainer.innerHTML = '';
+    if (r.campi.length === 0) {
+      namesEl.innerHTML = '<div class="names-empty">In questo rito il testo non contiene nomi da sostituire: puoi copiare le battute così come sono.</div>';
+      return;
+    }
+
+    r.campi.forEach((c, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      const inputId = `nome-${ritoCorrente}-${i}`;
+      wrap.innerHTML = `<label for="${inputId}">${escapeHtml(c.label)}</label>
+        <input type="text" id="${inputId}" placeholder="Nick del player..." autocomplete="off" spellcheck="false">`;
+      const input = wrap.querySelector('input');
+      input.value = s.nomi[i];
+      input.addEventListener('input', () => {
+        s.nomi[i] = input.value;
+        input.classList.remove('missing');
+        renderLines();
+      });
+      namesEl.appendChild(wrap);
+    });
+  }
+
+  /* ---------- Opzioni ---------- */
+  function buildOptions() {
+    const r = riti[ritoCorrente];
+    const s = stato[ritoCorrente];
+    optionsEl.innerHTML = '';
+    r.opzioni.forEach(o => {
+      const lab = document.createElement('label');
+      lab.className = 'option';
+      lab.innerHTML = `<input type="checkbox"><span><strong>${escapeHtml(o.label)}</strong> ${escapeHtml(o.hint)}</span>`;
+      const cb = lab.querySelector('input');
+      cb.checked = !!s.opzioni[o.id];
+      cb.addEventListener('change', () => {
+        s.opzioni[o.id] = cb.checked;
+        renderLines();
+      });
+      optionsEl.appendChild(lab);
+    });
+  }
+
+  /* ---------- Battute ---------- */
+  function renderLines() {
+    const r = riti[ritoCorrente];
+    const s = stato[ritoCorrente];
+    linesEl.innerHTML = '';
     let counter = 0;
 
-    battute.forEach((b) => {
-      if (b.optional && !anelliVisible) return;
+    r.battute.forEach(b => {
+      if (b.group && !s.opzioni[b.group]) return;
 
-      if (b.sectionTitle) {
-        const title = document.createElement('div');
-        title.className = 'section-title';
-        title.textContent = b.sectionTitle;
-        linesContainer.appendChild(title);
+      if (b.section) {
+        const t = document.createElement('div');
+        t.className = 'section-title';
+        t.textContent = b.section;
+        linesEl.appendChild(t);
         return;
       }
 
       counter++;
       const div = document.createElement('div');
-      div.className = 'line' + (b.optional ? ' optional' : '');
+      div.className = 'line' + (b.group ? ' optional' : '') + (b.note ? ' note-line' : '');
 
       const header = document.createElement('div');
       header.className = 'line-header';
 
       const tag = document.createElement('span');
-      tag.className = 'line-tag' +
-        (b.isCommand ? ' command' : '') +
-        (b.isNote ? ' note' : '');
-      tag.textContent = b.isNote ? 'NOTA' : b.tag;
+      tag.className = 'line-tag' + (b.cmd ? ' command' : '') + (b.note ? ' note' : '');
+      tag.textContent = b.note ? 'Nota' : b.cmd ? (b.text.startsWith('/a ') ? 'Azione' : 'Comando') : 'C';
       header.appendChild(tag);
 
       const num = document.createElement('span');
       num.className = 'line-number';
       num.textContent = `№ ${counter}`;
       header.appendChild(num);
-
       div.appendChild(header);
 
       const textEl = document.createElement('div');
-      textEl.className = 'line-text' + (b.isCommand ? ' command-text' : '');
-
-      let html = sostituisci(b.text, n1, n2, true);
-      if (b.response) {
-        html += ` <span class="response">${escapeHtml(b.response)}</span>`;
-      }
+      textEl.className = 'line-text' + (b.cmd ? ' command-text' : '');
+      let html = sostituisci(b.text, true);
+      if (b.response) html += ` <span class="response">${escapeHtml(b.response)}</span>`;
       textEl.innerHTML = html;
       div.appendChild(textEl);
 
-      if (!b.isNote) {
+      if (!b.note) {
         const btn = document.createElement('button');
         btn.className = 'copy-btn';
-        btn.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          Copia
-        `;
-        btn.addEventListener('click', () => {
-          const plainText = sostituisci(b.text, n1, n2, false);
-          copyToClipboard(plainText, btn);
-        });
+        btn.innerHTML = ICON_COPY + 'Copia';
+        btn.addEventListener('click', () => copia(b, btn));
         div.appendChild(btn);
       }
 
-      linesContainer.appendChild(div);
+      linesEl.appendChild(div);
     });
   }
 
-  function copyToClipboard(text, btn) {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => showCopied(btn));
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showCopied(btn);
+  const ICON_COPY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+  const ICON_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  function copia(b, btn) {
+    const testo = sostituisci(b.text, false);
+    let avviso = '';
+    if (usaNomi(b.text)) {
+      const mancanti = [];
+      riti[ritoCorrente].campi.forEach((c, i) => {
+        const usato = b.text.includes(`{${i + 1}}`) || b.text.includes('{1+2}');
+        if (usato && !stato[ritoCorrente].nomi[i].trim()) mancanti.push(i);
+      });
+      if (mancanti.length) {
+        avviso = 'Copiato — attenzione: nome non inserito';
+        mancanti.forEach(i => {
+          const el = $(`nome-${ritoCorrente}-${i}`);
+          if (el) el.classList.add('missing');
+        });
+      }
     }
+    scriviAppunti(testo).then(() => mostraCopiato(btn, avviso));
   }
 
-  function showCopied(btn) {
-    btn.classList.add('copied');
-    const originalHtml = btn.innerHTML;
-    btn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-      Copiato
-    `;
-    toast.classList.add('show');
+  function scriviAppunti(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
 
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  let toastTimer;
+  function mostraCopiato(btn, avviso) {
+    btn.classList.add('copied');
+    btn.innerHTML = ICON_OK + 'Copiato';
+    toast.textContent = avviso || 'Copiato negli appunti';
+    toast.classList.toggle('warn', !!avviso);
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), avviso ? 2600 : 1600);
     setTimeout(() => {
       btn.classList.remove('copied');
-      btn.innerHTML = originalHtml;
-      toast.classList.remove('show');
+      btn.innerHTML = ICON_COPY + 'Copia';
     }, 1600);
   }
 
-  function toggleAnelli(e) {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL') return;
-    anelliToggle.checked = !anelliToggle.checked;
-    render();
+  function aggiornaTutto() {
+    applicaRito();
+    buildNames();
+    buildOptions();
+    renderLines();
   }
 
-  document.querySelectorAll('.rito-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.rito-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      ritoCorrente = btn.dataset.rito;
-      applicaRito();
-      render();
-    });
+  /* ---------- Festone di luci ---------- */
+  const COLORI_LUCI = ['#ff4b55', '#ffd36b', '#4fd67e', '#7cc8ff', '#fff2d6'];
+  function disegnaFestone() {
+    const svg = $('garland-svg');
+    const w = window.innerWidth;
+    const seg = Math.max(3, Math.round(w / 230));
+    const segW = w / seg;
+    const top = 4, sag = 26, perSeg = 5;
+    let parts = '';
+    let k = 0;
+    for (let i = 0; i < seg; i++) {
+      const x0 = i * segW, x1 = x0 + segW, cx = x0 + segW / 2, cy = top + sag * 2;
+      parts += `<path class="wire" d="M${x0} ${top} Q${cx} ${cy} ${x1} ${top}"/>`;
+      for (let j = 1; j <= perSeg; j++) {
+        const t = j / (perSeg + 1);
+        const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        const y = (1 - t) * (1 - t) * top + 2 * (1 - t) * t * cy + t * t * top;
+        const col = COLORI_LUCI[k % COLORI_LUCI.length];
+        const delay = ((k * 0.37) % 2.6).toFixed(2);
+        parts += `<rect class="cap" x="${(x - 2.6).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="5.2" height="4.5" rx="1"/>`;
+        parts += `<ellipse class="bulb" cx="${x.toFixed(1)}" cy="${(y + 9).toFixed(1)}" rx="4.6" ry="6.6" fill="${col}" style="animation-delay:-${delay}s;filter:drop-shadow(0 0 5px ${col})"/>`;
+        k++;
+      }
+    }
+    svg.setAttribute('viewBox', `0 0 ${w} 72`);
+    svg.innerHTML = parts;
+  }
+
+  /* ---------- Neve ---------- */
+  const canvas = $('snow');
+  const ctx = canvas.getContext('2d');
+  const riduciMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fiocchi = [];
+  let neveAttiva = !riduciMovimento;
+  try {
+    const salvato = localStorage.getItem('neve');
+    if (salvato !== null) neveAttiva = salvato === '1';
+  } catch (e) {}
+  let rafId = null;
+
+  function preparaNeve() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(110, Math.round(window.innerWidth * window.innerHeight / 12000));
+    fiocchi = Array.from({ length: n }, () => nuovoFiocco(true));
+  }
+
+  function nuovoFiocco(inizio) {
+    const r = 0.8 + Math.random() * 2.2;
+    return {
+      x: Math.random() * window.innerWidth,
+      y: inizio ? Math.random() * window.innerHeight : -6,
+      r,
+      vy: 0.25 + r * 0.28 + Math.random() * 0.3,
+      fase: Math.random() * Math.PI * 2,
+      ampiezza: 0.3 + Math.random() * 0.7,
+      alpha: 0.35 + Math.random() * 0.5
+    };
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const f of fiocchi) {
+      f.fase += 0.012;
+      f.y += f.vy;
+      f.x += Math.sin(f.fase) * f.ampiezza;
+      if (f.y > window.innerHeight + 6) Object.assign(f, nuovoFiocco(false));
+      if (f.x < -6) f.x = window.innerWidth + 6;
+      if (f.x > window.innerWidth + 6) f.x = -6;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 252, 245, ${f.alpha})`;
+      ctx.fill();
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function avviaNeve() {
+    if (rafId === null && neveAttiva && !document.hidden) rafId = requestAnimationFrame(frame);
+  }
+  function fermaNeve() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+  function aggiornaNeve() {
+    $('snow-toggle').classList.toggle('off', !neveAttiva);
+    if (neveAttiva) avviaNeve();
+    else { fermaNeve(); ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+  }
+
+  $('snow-toggle').addEventListener('click', () => {
+    neveAttiva = !neveAttiva;
+    try { localStorage.setItem('neve', neveAttiva ? '1' : '0'); } catch (e) {}
+    aggiornaNeve();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) fermaNeve(); else avviaNeve();
   });
 
-  nome1Input.addEventListener('input', render);
-  nome2Input.addEventListener('input', render);
-  anelliToggle.addEventListener('change', render);
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { disegnaFestone(); preparaNeve(); }, 150);
+  });
+  window.addEventListener('hashchange', () => {
+    const id = location.hash.slice(1);
+    if (riti[id] && id !== ritoCorrente) { ritoCorrente = id; aggiornaTutto(); }
+  });
 
-  applicaRito();
-  render();
+  /* ---------- Avvio ---------- */
+  buildSelector();
+  aggiornaTutto();
+  disegnaFestone();
+  preparaNeve();
+  aggiornaNeve();
 </script>
 </body>
 </html>
